@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AM Premium Panel</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.9);
+      --panel-2: #0b1220;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+        radial-gradient(700px 380px at 85% 10%, rgba(16, 185, 129, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 44px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp 0.2s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.16), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(34, 211, 238, 0.32);
+    }
+
+    .brand-logo svg { width: 28px; height: 28px; display: block; }
+    .brand-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--emerald); box-shadow: 0 0 10px rgba(16, 185, 129, 0.7); }
+    .dot.err { background: var(--rose); }
+    .dot.wait { background: var(--amber); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero-card {
+      padding: 22px 18px;
+      border-color: rgba(34, 211, 238, 0.24);
+      background:
+        radial-gradient(500px 180px at 15% 0%, rgba(34, 211, 238, 0.14), transparent 70%),
+        var(--panel);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #a5f3fc;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      margin-bottom: 10px;
+    }
+
+    .hero-title { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.025em; }
+    .hero-desc { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .info-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .info-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; }
+    .info-text { margin: 0; font-size: 12.5px; line-height: 1.5; color: #cbd5e1; }
+
+    .section-label { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .social-grid { grid-template-columns: 1fr; }
+    }
+
+    .social-link {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .social-link:hover { border-color: rgba(34, 211, 238, 0.5); }
+    .social-platform { font-size: 11px; font-weight: 700; color: var(--cyan); text-transform: uppercase; }
+    .social-handle { font-size: 13.5px; font-weight: 700; word-break: break-word; }
+    .social-note { font-size: 11.5px; color: var(--muted); }
+
+    .accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+
+    .accordion-meta { font-size: 12px; color: var(--cyan); }
+    .accordion-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: none; }
+    .accordion-body.open { display: block; }
+
+    .field { margin-bottom: 12px; }
+    .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    label { font-size: 12px; font-weight: 600; color: #cbd5e1; display: block; }
+
+    .link-btn {
+      background: transparent;
+      border: 0;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 14px;
+      padding: 11px 13px;
+      outline: none;
+    }
+
+    textarea { min-height: 92px; resize: vertical; font-size: 13px; line-height: 1.45; word-break: break-all; }
+    input:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14); }
+
+    .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .row-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      padding: 13px 16px;
+      color: #041016;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+    }
+
+    .btn-secondary { background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.32); color: #a5f3fc; }
+    .btn-ghost { background: rgba(148, 163, 184, 0.1); color: #e2e8f0; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .tab.active { color: #ecfeff; background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.35); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .badge-oob {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 12px;
+      word-break: break-all;
+      display: none;
+    }
+
+    .badge-oob.show { display: block; }
+
+    .result {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      border: 1px solid transparent;
+      display: none;
+      word-break: break-word;
+    }
+
+    .result.show { display: block; }
+    .result.ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: #d1fae5; }
+    .result.err { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.35); color: #ffe4e6; }
+
+    .log-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .log-title { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+    .log-box {
+      max-height: 180px;
+      overflow-y: auto;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .log-item { padding: 4px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.14); word-break: break-all; }
+    .log-item:last-child { border-bottom: 0; }
+
+    .foot { margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(4, 16, 22, 0.25);
+      border-top-color: #041016;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(10px);
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="viewCredit" class="view active">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="amGradIntro" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#22D3EE"/>
+                  <stop offset="1" stop-color="#10B981"/>
+                </linearGradient>
+              </defs>
+              <path d="M22 16L48 32L22 48V16Z" fill="url(#amGradIntro)"/>
+              <circle cx="16" cy="32" r="4" fill="#22D3EE"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Miko • AM Bridge</h1>
+            <p class="brand-sub">Creator Credit & Utility Portal</p>
+          </div>
+        </div>
+
+        <button type="button" class="status-pill" onclick="checkHealth()">
+          <span id="healthDotIntro" class="dot wait"></span>
+          <span id="healthTextIntro">Cek API</span>
+        </button>
+      </header>
+
+      <div class="card hero-card">
+        <span class="eyebrow">Creator Credit</span>
+        <h2 class="hero-title">AM Premium Panel — 1 Tahun</h2>
+        <p class="hero-desc">
+          Dibuat oleh <strong>Miko</strong> sebagai antarmuka web ringan untuk mengirim magic link
+          dan memverifikasi aktivasi akun lewat bridge tunnel VPS.
+        </p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-label">Tujuan</div>
+            <p class="info-text">Mempermudah kirim link & ekstrak <code>oobCode</code> untuk aktivasi VIP.</p>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Alur Singkat</div>
+            <p class="info-text">1. Cek API → 2. Kirim Magic Link → 3. Tempel link/kode & aktifkan.</p>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Catatan</div>
+            <p class="info-text">Gunakan hanya untuk akun yang sah dan sesuaikan URL tunnel bila berubah.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="section-label">Sosial & Kontak Creator</p>
+        <div class="social-grid">
+          <a class="social-link" href="https://www.tiktok.com/@mikosenpaii_" target="_blank" rel="noopener noreferrer">
+            <span class="social-platform">TikTok</span>
+            <span class="social-handle">@mikosenpaii_</span>
+            <span class="social-note">Preset & update</span>
+          </a>
+          <a class="social-link" href="https://www.youtube.com/@mikosenpaii" target="_blank" rel="noopener noreferrer">
+            <span class="social-platform">YouTube</span>
+            <span class="social-handle">@miko_cihuyy</span>
+            <span class="social-note">Tutorial</span>
+          </a>
+          <a class="social-link" href="https://wa.me/6280000000000" target="_blank" rel="noopener noreferrer">
+            <span class="social-platform">WhatsApp</span>
+            <span class="social-handle">Chat Admin</span>
+            <span class="social-note">Bantuan</span>
+          </a>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="openPanel()">
+          Masuk ke Halaman AM Premium →
+        </button>
+      </div>
+    </section>
+
+    <section id="viewPanel" class="view">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="amGrad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#22D3EE"/>
+                  <stop offset="1" stop-color="#10B981"/>
+                </linearGradient>
+              </defs>
+              <path d="M22 16L48 32L22 48V16Z" fill="url(#amGrad)"/>
+              <circle cx="16" cy="32" r="4" fill="#22D3EE"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">AM Premium Panel</h1>
+            <p class="brand-sub">VIP 1 Tahun • Bridge Web</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="status-pill" onclick="openCredit()">Credit</button>
+          <button type="button" class="status-pill" onclick="checkHealth()">
+            <span id="healthDot" class="dot wait"></span>
+            <span id="healthText">Cek API</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="card">
+        <button type="button" class="accordion-btn" onclick="toggleConfig()">
+          <span>Pengaturan Bridge API</span>
+          <span id="configLabel" class="accordion-meta">Buka</span>
+        </button>
+        <div id="configBody" class="accordion-body">
+          <div class="field">
+            <label for="baseUrlInput">Base URL (Tunnel / Domain)</label>
+            <input id="baseUrlInput" type="url" placeholder="https://xxx.trycloudflare.com" />
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="apiKeyInput">x-api-key</label>
+              <button type="button" class="link-btn" onclick="pasteApiKey()">Paste Key</button>
+            </div>
+            <input id="apiKeyInput" type="text" autocomplete="off" spellcheck="false" placeholder="Masukkan x-api-key..." />
+            <p class="hint">Tersimpan di memori sesi &amp; <code>localStorage</code> (bila diizinkan browser).</p>
+          </div>
+          <div class="row-btns">
+            <button type="button" class="btn btn-secondary" onclick="saveConfig()">Simpan Config</button>
+            <button type="button" class="btn btn-ghost" onclick="checkHealth()">Tes /api/health</button>
+            <button type="button" class="btn btn-ghost" onclick="resetConfig()">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="tabs" role="tablist">
+          <button id="tabSendBtn" type="button" class="tab active" onclick="switchTab('send')">1. Kirim Magic Link</button>
+          <button id="tabVerifyBtn" type="button" class="tab" onclick="switchTab('verify')">2. Verifikasi & Aktivasi</button>
+        </div>
+
+        <div id="panelSend" class="tab-panel active">
+          <div class="field">
+            <label for="sendEmail">Email Akun</label>
+            <input id="sendEmail" type="email" placeholder="contoh@gmail.com" autocomplete="email" />
+            <p class="hint">Prefix seperti "send " atau spasi berlebih otomatis dibersihkan.</p>
+          </div>
+          <button id="btnSend" type="button" class="btn btn-primary" onclick="handleSendLink()">
+            <span class="spinner"></span>
+            <span class="btn-label">Kirim Magic Link</span>
+          </button>
+          <div id="sendResult" class="result"></div>
+        </div>
+
+        <div id="panelVerify" class="tab-panel">
+          <div class="field">
+            <label for="verifyEmail">Email Akun</label>
+            <input id="verifyEmail" type="email" placeholder="contoh@gmail.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="verifyInput">Magic Link atau oobCode</label>
+              <button type="button" class="link-btn" onclick="pasteClipboard()">Paste Clipboard</button>
+            </div>
+            <textarea id="verifyInput" oninput="updateOobPreview()" placeholder="Tempel link dari email atau langsung oobCode..."></textarea>
+            <div id="oobPreview" class="badge-oob"></div>
+          </div>
+          <button id="btnVerify" type="button" class="btn btn-primary" onclick="handleVerify()">
+            <span class="spinner"></span>
+            <span class="btn-label">Verifikasi & Aktifkan VIP</span>
+          </button>
+          <div id="verifyResult" class="result"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="log-head">
+          <h2 class="log-title">Riwayat & Log Request</h2>
+          <button type="button" class="link-btn" onclick="clearLogs()">Bersihkan</button>
+        </div>
+        <div id="logBox" class="log-box">
+          <div class="log-item" style="color:#64748b">Belum ada aktivitas.</div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        Jika <code>am-tunnel</code> di-restart dan URL <code>trycloudflare.com</code> berubah, perbarui di Pengaturan Bridge API.
+      </footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_BASE_URL = "https://indicates-fantasy-classifieds-qui.trycloudflare.com";
+    const DEFAULT_API_KEY = "";
+    const STORAGE_KEY = "am_premium_panel_config_v4";
+    let logs = [];
+    let memoryConfig = { baseUrl: DEFAULT_BASE_URL, apiKey: DEFAULT_API_KEY };
+
+    function getEl(id) { return document.getElementById(id); }
+
+    function normalizeBaseUrl(raw) {
+      return String(raw || "").trim().replace(/\/+$/, "");
+    }
+
+    function cleanApiKey(raw) {
+      return String(raw || "").replace(/[\u200B-\u200D\uFEFF\r\n]/g, "").trim();
+    }
+
+    function openPanel() {
+      getEl("viewCredit").classList.remove("active");
+      getEl("viewPanel").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openCredit() {
+      getEl("viewPanel").classList.remove("active");
+      getEl("viewCredit").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function loadConfig() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          baseUrl: normalizeBaseUrl(s.baseUrl) || memoryConfig.baseUrl || DEFAULT_BASE_URL,
+          apiKey: cleanApiKey(s.apiKey ?? memoryConfig.apiKey ?? DEFAULT_API_KEY),
+        };
+      } catch {
+        return {
+          baseUrl: normalizeBaseUrl(memoryConfig.baseUrl) || DEFAULT_BASE_URL,
+          apiKey: cleanApiKey(memoryConfig.apiKey || DEFAULT_API_KEY),
+        };
+      }
+    }
+
+    function getActiveConfig() {
+      const saved = loadConfig();
+      const baseUrl = normalizeBaseUrl(getEl("baseUrlInput")?.value) || saved.baseUrl || DEFAULT_BASE_URL;
+      const apiKey = cleanApiKey(getEl("apiKeyInput")?.value) || saved.apiKey || "";
+      return { baseUrl, apiKey };
+    }
+
+    function toggleConfig() {
+      const body = getEl("configBody");
+      const open = body.classList.toggle("open");
+      getEl("configLabel").textContent = open ? "Tutup" : "Buka";
+    }
+
+    function saveConfig() {
+      const baseUrl = normalizeBaseUrl(getEl("baseUrlInput")?.value) || DEFAULT_BASE_URL;
+      const apiKey = cleanApiKey(getEl("apiKeyInput")?.value);
+      memoryConfig = { baseUrl, apiKey };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryConfig)); } catch {}
+      getEl("baseUrlInput").value = baseUrl;
+      getEl("apiKeyInput").value = apiKey;
+      addLog("CONFIG", `${baseUrl} (key len=${apiKey.length})`, "ok");
+      showToast("Config tersimpan");
+    }
+
+    function resetConfig() {
+      memoryConfig = { baseUrl: DEFAULT_BASE_URL, apiKey: DEFAULT_API_KEY };
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      getEl("baseUrlInput").value = DEFAULT_BASE_URL;
+      getEl("apiKeyInput").value = DEFAULT_API_KEY;
+      addLog("CONFIG", "Reset ke default", "info");
+      showToast("Config di-reset");
+    }
+
+    async function pasteApiKey() {
+      try {
+        const text = cleanApiKey(await navigator.clipboard.readText());
+        getEl("apiKeyInput").value = text;
+        saveConfig();
+      } catch {
+        showToast("Akses clipboard ditolak");
+      }
+    }
+
+    function switchTab(tab) {
+      const isSend = tab === "send";
+      getEl("panelSend").classList.toggle("active", isSend);
+      getEl("panelVerify").classList.toggle("active", !isSend);
+      getEl("tabSendBtn").classList.toggle("active", isSend);
+      getEl("tabVerifyBtn").classList.toggle("active", !isSend);
+    }
+
+    function cleanEmail(raw = "") {
+      const cleaned = String(raw || "").replace(/^(send|link|kirim)\s+/i, "").trim();
+      const match = cleaned.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+      return match ? match[0] : "";
+    }
+
+    function extractOobCode(input = "") {
+      const text = String(input || "").trim();
+      if (!text) return "";
+      try {
+        const u = new URL(text);
+        const inner = u.searchParams.get("link");
+        if (inner) {
+          const innerUrl = new URL(inner);
+          const code = innerUrl.searchParams.get("oobCode") || innerUrl.searchParams.get("code");
+          if (code) return code;
+        }
+        const direct = u.searchParams.get("oobCode") || u.searchParams.get("code");
+        if (direct) return direct;
+      } catch {}
+      const match = text.match(/[?&](?:oobCode|code)=([A-Za-z0-9._-]+)/i);
+      if (match?.[1]) return match[1];
+      if (/^[A-Za-z0-9._-]{12,}$/.test(text) && !text.startsWith("http")) return text;
+      return "";
+    }
+
+    function updateOobPreview() {
+      const code = extractOobCode(getEl("verifyInput").value);
+      const badge = getEl("oobPreview");
+      if (code) {
+        badge.textContent = "oobCode terdeteksi: " + code;
+        badge.classList.add("show");
+      } else {
+        badge.textContent = "";
+        badge.classList.remove("show");
+      }
+    }
+
+    async function pasteClipboard() {
+      try {
+        getEl("verifyInput").value = await navigator.clipboard.readText();
+        updateOobPreview();
+        showToast("Berhasil paste");
+      } catch {
+        showToast("Akses clipboard ditolak");
+      }
+    }
+
+    function showToast(msg) {
+      const el = getEl("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function addLog(tag, msg, type = "info") {
+      const time = new Date().toLocaleTimeString("id-ID", { hour12: false });
+      logs.unshift({ time, tag, msg, type });
+      logs = logs.slice(0, 25);
+      renderLogs();
+    }
+
+    function clearLogs() { logs = []; renderLogs(); }
+
+    function renderLogs() {
+      const box = getEl("logBox");
+      if (!logs.length) {
+        box.innerHTML = `<div class="log-item" style="color:#64748b">Belum ada aktivitas.</div>`;
+        return;
+      }
+      box.innerHTML = logs.map((l) => {
+        const color = l.type === "ok" ? "#34d399" : l.type === "err" ? "#fb7185" : "#22d3ee";
+        return `<div class="log-item"><span style="color:#64748b">[${l.time}]</span> <b style="color:${color}">${escapeHtml(l.tag)}</b> ${escapeHtml(l.msg)}</div>`;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setLoading(id, loading, label) {
+      const btn = getEl(id);
+      btn.disabled = loading;
+      btn.classList.toggle("loading", loading);
+      btn.querySelector(".btn-label").textContent = label;
+    }
+
+    function showResult(id, type, html) {
+      const el = getEl(id);
+      el.className = `result show ${type}`;
+      el.innerHTML = html;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function setHealthUI(dotClass, label) {
+      for (const [dId, tId] of [["healthDot", "healthText"], ["healthDotIntro", "healthTextIntro"]]) {
+        const d = getEl(dId);
+        const t = getEl(tId);
+        if (d) d.className = `dot ${dotClass}`;
+        if (t) t.textContent = label;
+      }
+    }
+
+    async function checkHealth() {
+      const { baseUrl } = getActiveConfig();
+      setHealthUI("wait", "Cek...");
+      try {
+        const res = await fetchWithTimeout(`${baseUrl}/api/health`, {}, 8000);
+        if (res.ok) {
+          setHealthUI("ok", "Online");
+          addLog("HEALTH", `HTTP ${res.status}`, "ok");
+        } else {
+          setHealthUI("err", `HTTP ${res.status}`);
+          addLog("HEALTH", `HTTP ${res.status}`, "err");
+        }
+      } catch (err) {
+        setHealthUI("err", "Offline");
+        addLog("HEALTH", err?.name === "AbortError" ? "Timeout" : (err.message || "Gagal fetch"), "err");
+      }
+    }
+
+    async function handleSendLink() {
+      const { baseUrl, apiKey } = getActiveConfig();
+      const email = cleanEmail(getEl("sendEmail").value);
+      if (!email) {
+        showToast("Email tidak valid");
+        return;
+      }
+
+      const headers = { "Content-Type": "application/json" };
+      if (apiKey) headers["x-api-key"] = apiKey;
+
+      addLog("SEND", `${email} (key len=${apiKey.length})`, "info");
+      setLoading("btnSend", true, "Mengirim...");
+      getEl("sendResult").className = "result";
+
+      try {
+        const res = await fetchWithTimeout(`${baseUrl}/api/am/send-link`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.ok !== false) {
+          getEl("verifyEmail").value = email;
+          showResult("sendResult", "ok", `Magic link terkirim ke <b>${escapeHtml(email)}</b>.`);
+          addLog("SEND", `${email} OK`, "ok");
+        } else {
+          const msg = data?.error || data?.message || `HTTP ${res.status}`;
+          showResult("sendResult", "err", `Gagal kirim link: ${escapeHtml(msg)}`);
+          addLog("SEND", `${email} (${msg})`, "err");
+        }
+      } catch (err) {
+        const msg = err?.name === "AbortError" ? "Request timeout" : (err.message || err);
+        showResult("sendResult", "err", `Error koneksi: ${escapeHtml(msg)}`);
+        addLog("SEND", msg, "err");
+      } finally {
+        setLoading("btnSend", false, "Kirim Magic Link");
+      }
+    }
+
+    async function handleVerify() {
+      const { baseUrl, apiKey } = getActiveConfig();
+      const email = cleanEmail(getEl("verifyEmail").value);
+      const rawLink = getEl("verifyInput").value.trim();
+      const oobCode = extractOobCode(rawLink);
+      if (!email || !oobCode) {
+        showToast("Isi email & link/oobCode");
+        return;
+      }
+
+      const headers = { "Content-Type": "application/json" };
+      if (apiKey) headers["x-api-key"] = apiKey;
+
+      addLog("VERIFY", `${email} (key len=${apiKey.length})`, "info");
+      setLoading("btnVerify", true, "Memverifikasi...");
+      getEl("verifyResult").className = "result";
+
+      try {
+        const res = await fetchWithTimeout(`${baseUrl}/api/am/verify`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ email, oobCode, magicLink: rawLink }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.ok !== false) {
+          const plan = data?.plan || "Alight Motion VIP Pro (1 Tahun)";
+          showResult("verifyResult", "ok", `<b>Berhasil aktif!</b><br>Email: ${escapeHtml(email)}<br>Status: ${escapeHtml(plan)}`);
+          addLog("VERIFY", `${email} OK`, "ok");
+        } else {
+          const msg = data?.error || data?.message || `HTTP ${res.status}`;
+          showResult("verifyResult", "err", `Gagal verifikasi: ${escapeHtml(msg)}`);
+          addLog("VERIFY", `${email} (${msg})`, "err");
+        }
+      } catch (err) {
+        const msg = err?.name === "AbortError" ? "Request timeout" : (err.message || err);
+        showResult("verifyResult", "err", `Error koneksi: ${escapeHtml(msg)}`);
+        addLog("VERIFY", msg, "err");
+      } finally {
+        setLoading("btnVerify", false, "Verifikasi & Aktifkan VIP");
+      }
+    }
+
+    (function init() {
+      const cfg = loadConfig();
+      getEl("baseUrlInput").value = cfg.baseUrl;
+      getEl("apiKeyInput").value = cfg.apiKey;
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>
